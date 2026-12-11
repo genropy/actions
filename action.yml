@@ -29,6 +29,10 @@ inputs:
     description: 'Base image for the build, e.g. ghcr.io/genropy/genropy:develop (default: empty, the genro-toolchain default ghcr.io/genropy/genropy:latest)'
     required: false
     default: ''
+  genropy_version:
+    description: "Genropy version to build against: 'master' (default) or 'develop' (runs gnr-dockerize with --bleeding)"
+    required: false
+    default: 'master'
   subfolder:
     description: "Repository subfolder for projects"
     required: false
@@ -141,8 +145,13 @@ runs:
         INSTANCE_NAME: ${{ inputs.instance_name }}
         REPO_OWNER: ${{ github.repository_owner }}
         BASE_IMAGE: ${{ inputs.base_image }}
+        GENROPY_VERSION: ${{ inputs.genropy_version }}
       run: |
         set -euo pipefail
+        case "${GENROPY_VERSION:-master}" in
+          master|develop) ;;
+          *) echo "::error::Invalid genropy_version '$GENROPY_VERSION': must be 'master' or 'develop'"; exit 1 ;;
+        esac
         export GIT_TERMINAL_PROMPT=0
         export GIT_CONFIG_GLOBAL="$RUNNER_TEMP/gitconfig_with_pat"
 
@@ -166,6 +175,7 @@ runs:
         fi
         EXTRA_ARGS=()
         [[ -n "${BASE_IMAGE:-}" ]] && EXTRA_ARGS+=(--base-image "$BASE_IMAGE")
+        [[ "${GENROPY_VERSION:-master}" == "develop" ]] && EXTRA_ARGS+=(--bleeding)
         gnr-dockerize --push \
           -r "$PUSH_REGISTRY" -u "$REPO_OWNER" -n "$IMAGE_NAME" -t "$IMAGE_TAG" \
           --project-dir "$GITHUB_WORKSPACE" --progress plain --loglevel debug \

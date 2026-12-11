@@ -57,6 +57,7 @@ The image is published as `<registry>/<repository owner>/<image_name>:<tag>`.
 - `python_version` - Python version to use (default: `3.11`)
 - `toolchain_ref` - Branch, tag or commit of [genro-toolchain](https://github.com/genropy/genro-toolchain) to use (default: `main`)
 - `base_image` - Base image for the build, e.g. `ghcr.io/genropy/genropy:develop` (default: empty, i.e. `ghcr.io/genropy/genropy:latest`)
+- `genropy_version` - Genropy version to build against: `master` or `develop` (default: `master`). With `develop`, `gnr-dockerize` is run with `--bleeding`; any other value fails the build
 - `subfolder` - Repository subfolder containing the projects (default: empty)
 - `github_clone_token` - Token for cloning private repositories from github.com (default: empty)
 - `genro_clone_token` - Token for cloning private repositories from hub.genro.com (default: empty)
@@ -113,6 +114,7 @@ jobs:
           python_version: '3.12'
           toolchain_ref: main
           base_image: ghcr.io/genropy/genropy:develop
+          genropy_version: master
           subfolder: /projects
           image_tag: ''
           registry_token: ${{ secrets.REGISTRY_TOKEN }}
