@@ -86,6 +86,20 @@ Unless `image_tag` is set, the tag is computed from the branch that triggered th
 - `main`, `master` and `develop` produce `latest`
 - any other branch uses the branch name, with `/` replaced by `-` (e.g. `feature/foo` becomes `feature-foo`)
 
+When the tag is `latest`, the same image is also pushed with an immutable tag
+`<branch>-<short sha>-<unix timestamp>` (e.g. `main-340e683-1765700000`), so
+Flux image automation can detect new builds. Example `ImagePolicy`:
+
+```yaml
+spec:
+  filterTags:
+    pattern: '^main-[a-f0-9]+-(?P<ts>[0-9]+)$'
+    extract: '$ts'
+  policy:
+    numerical:
+      order: asc
+```
+
 ## Example with All Options
 
 ```yaml

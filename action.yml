@@ -134,6 +134,12 @@ runs:
           fi
         fi
         echo "IMAGE_TAG=$TAG" >> "$GITHUB_ENV"
+        # Moving tags like 'latest' are invisible to Flux image automation: also
+        # push an immutable, sortable tag <branch>-<sha7>-<unix timestamp>.
+        if [[ "$TAG" == "latest" ]]; then
+          BRANCH="${{ github.ref_name }}"
+          echo "SHA_TAG=${BRANCH//\//-}-${GITHUB_SHA::7}-$(date +%s)" >> "$GITHUB_ENV"
+        fi
 
     - name: Configure git auth header and run builder
       id: dockerize
@@ -176,6 +182,7 @@ runs:
         EXTRA_ARGS=()
         [[ -n "${BASE_IMAGE:-}" ]] && EXTRA_ARGS+=(--base-image "$BASE_IMAGE")
         [[ "${GENROPY_VERSION:-master}" == "develop" ]] && EXTRA_ARGS+=(--bleeding)
+        [[ -n "${SHA_TAG:-}" ]] && EXTRA_ARGS+=(--extra-tag "$SHA_TAG")
         gnr-dockerize --push \
           -r "$PUSH_REGISTRY" -u "$REPO_OWNER" -n "$IMAGE_NAME" -t "$IMAGE_TAG" \
           --project-dir "$GITHUB_WORKSPACE" --progress plain --loglevel debug \
